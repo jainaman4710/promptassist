@@ -32,10 +32,10 @@ if (!window.__promptAssistFloatingUILoaded) {
   window.__promptAssistFloatingUILoaded = true;
 
   const state = { host: null, root: null, hideTimeout: null, mode: "hidden", dismissedForSession: false };
-  // Grammar runs first and unconditionally, so it belongs in this fixed list. cot and
-  // fewshot stay out of it — they only run when their flags fire, so a row for them would
-  // sit pending forever on the runs where they never execute.
-  const STEP_ORDER = ["grammar", "audit", "structural", "critique"];
+  // Grammar runs unconditionally (as of v19, LAST — after critique), so it belongs in this
+  // fixed list. cot and fewshot stay out of it — they only run when their flags fire, so a
+  // row for them would sit pending forever on the runs where they never execute.
+  const STEP_ORDER = ["audit", "structural", "critique", "grammar"];
   const ICON_SIZE = 60;
 
   function el(tag, attrs = {}, children = []) {
@@ -188,7 +188,7 @@ if (!window.__promptAssistFloatingUILoaded) {
       STEP_ORDER.map((key, i) =>
         el("div", { id: `step-${key}`, class: "step pending" }, [
           el("span", { class: "step-icon" }),
-          el("span", { text: ["Grammar", "Audit", "Structural pass", "Self-critique"][i] }),
+          el("span", { text: ["Audit", "Structural pass", "Self-critique", "Grammar"][i] }),
         ])
       )
     );
@@ -391,14 +391,24 @@ if (!window.__promptAssistFloatingUILoaded) {
     const closeBtn = root.getElementById("review-close");
     const tryAgainBtn = root.getElementById("review-tryagain");
 
-    applyBtn.onclick = () => {
+    applyBtn.onclick = async () => {
       const editedText = root.getElementById("review-text").value;
       const adapter = typeof window.getCurrentAdapter === "function" ? window.getCurrentAdapter() : null;
       const targetEl = adapter && adapter.findInput();
       if (adapter && targetEl) {
-        adapter.setText(targetEl, editedText);
+        // setText is async as of v19 (it verifies what the editor actually ended up with).
+        let result = null;
+        try {
+          result = await adapter.setText(targetEl, editedText);
+        } catch (e) {
+          result = { ok: false, verified: false };
+        }
         hideReviewCard();
-        showFloatingStatus("success", "Applied to the page.");
+        if (result && result.verified === false) {
+          showFloatingStatus("error", "Inserted, but the page's editor may have changed the layout — check the text before sending.");
+        } else {
+          showFloatingStatus("success", "Applied to the page.");
+        }
       } else {
         showFloatingStatus("error", "Could not find the input field to apply to — the page's UI may have changed.");
       }

@@ -2632,3 +2632,51 @@ semantics:
 The `callGeminiJSONFreeform` call for critique is still schema-less on the request side —
 that's a genuine Gemini API limitation (one fixed type per field), not something this
 migration could remove. What moved is response-side: from zero checking to a real one.
+
+
+---
+
+# v19 — retry cap, grammar last, editor I/O rewrite, ChatGPT redesign, model fallback
+
+1. **Critique retry cap raised from 1 to 2.** `runPipeline`'s `maxCritiqueIterations` default
+   and the value `background.js` passes are both 2. A failed check gets one more
+   correct-and-recheck pass, and an invalid critique response (see v18) now gets a real retry.
+   Worst case is 2 critique calls per run.
+
+2. **Numbering / list formatting.** `site-adapters.js` has one shared read path and one shared
+   write path for every site (`__paReadEditorText`, `__paSetEditorText`).
+   - *Reading* walks the editor DOM block by block instead of using `innerText`. `innerText`
+     put a blank line between ProseMirror `<p>` lines (doubling spacing on every round trip)
+     and dropped the numbers of a real `<ol>`; the new reader keeps line breaks as shown and
+     re-emits `1.`/`2.` for ordered lists (`-` for bullets).
+   - *Writing* tries, in order: a synthetic paste of `text/plain`, line-by-line insertion with
+     explicit paragraph breaks, then the old whole-text `insertText`. After each attempt it
+     reads the editor back and checks the content (whitespace- and list-marker-insensitive,
+     same number of non-blank lines). If every attempt fails verification the UI says
+     "check the layout" instead of silently claiming success.
+   - `setText` is now async; `content-script.js`, `floating-ui.js` and `sidepanel.js` were
+     updated for it.
+
+3. **Grammar moved to the last step and out of the recap.** Order is now audit → structural →
+   (chain-of-thought) → (few-shot) → critique → grammar. Consequences worth knowing:
+   audit, structural and critique see the draft exactly as typed; grammar now receives the
+   *enhanced* prompt, so its output is checked by `grammarOutputIsSafe()` (same line count,
+   same XML-style tags, same `[bracketed placeholders]`, length within 15%) and discarded if
+   it changes the prompt's shape. Its `recap_addition` is dropped. Grammar still fails soft.
+   `GRAMMAR_SYSTEM_PROMPT` and `CRITIQUE_SYSTEM_PROMPT` were not edited; a few sentences in
+   them ("runs FIRST", "already been through a mechanical grammar pass") are now stale but
+   harmless.
+
+4. **ChatGPT composer (September 2026 redesign).** The composer is now an unlabeled
+   ProseMirror `div[contenteditable][role="textbox"]` inside `form[data-chatgpt-composer]`,
+   with no `#prompt-textarea`. The adapter tries the new selectors first and keeps the
+   legacy ones, and only accepts a *visible* element (the old layout also has a hidden empty
+   `<textarea>`). `isFollowUp()` now also recognizes project URLs (`/g/<project>/c/<id>`).
+   Not verified against the live page — if ChatGPT changes again, `findInput()` in the
+   `chatgpt.com` adapter is the one place to fix.
+
+5. **Model fallback.** `gemini.js` uses `gemini-3.5-flash-lite` and falls back to
+   `gemini-3.1-flash-lite` (same endpoint, same key) only when the primary is unavailable:
+   404, 429 still failing after one retry, or any 5xx. Auth/request errors (400/401/403) and
+   bad-JSON/validation failures do not trigger it. After a primary failure the primary is
+   skipped for 2 minutes so one run doesn't re-wait on it for every call.

@@ -57,8 +57,11 @@ if (!window.__promptAssistContentScriptLoaded) {
         sendResponse({ ok: false, error: `Could not find ${adapter.label}'s input field — its UI may have changed since this selector was written.` });
         return true;
       }
-      adapter.setText(el, message.text);
-      sendResponse({ ok: true });
+      // setText is async as of v19 (it verifies what the editor ended up with); the listener
+      // already returns true, so answering from the promise is fine.
+      Promise.resolve(adapter.setText(el, message.text))
+        .then((result) => sendResponse({ ok: true, verified: !result || result.verified !== false }))
+        .catch((e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
       return true;
     }
 

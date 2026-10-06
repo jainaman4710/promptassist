@@ -87,7 +87,7 @@ async function runEnhanceFlowOverPort(port, tabId) {
       draftResponse.text,
       { geminiKey },
       (stage) => notify("loading", stage),
-      1, // maxCritiqueIterations — production default
+      2, // maxCritiqueIterations — production default (v19: raised from 1)
       draftResponse.isFollowUp
     );
 

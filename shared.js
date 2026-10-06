@@ -10,7 +10,9 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
     if (res.status !== 429 || attempt >= maxRetries) {
       if (!res.ok && res.status !== 429) {
         const errText = await res.text().catch(() => "");
-        throw new Error(`Request failed (${res.status}): ${errText.slice(0, 200)}`);
+        const err = new Error(`Request failed (${res.status}): ${errText.slice(0, 200)}`);
+        err.status = res.status; // lets callers (gemini.js model fallback) tell "model unavailable" from "bad key"
+        throw err;
       }
       return res;
     }

@@ -25,6 +25,7 @@ const BUILT_IN_HOSTS = ["chatgpt.com", "gemini.google.com", "claude.ai"];
 // happened server-side, invisible to this file) — restored automatically now that the
 // pipeline runs client-side again, not a separate fix.
 const STEP_LABELS = {
+  grammar: "Checking spelling and grammar",
   audit: "Auditing your draft",
   structural: "Applying structural improvements",
   chain_of_thought: "Adding reasoning framing",
@@ -199,7 +200,7 @@ sendPageBtn.addEventListener("click", async () => {
     const response = await chrome.tabs.sendMessage(site.tabId, { action: "injectText", text: resultBox.value });
     if (!response?.ok) throw new Error(response?.error || "Unknown error writing to the page.");
     const original = sendPageBtn.textContent;
-    sendPageBtn.textContent = "Sent";
+    sendPageBtn.textContent = response.verified === false ? "Sent (check layout)" : "Sent";
     setTimeout(() => (sendPageBtn.textContent = original), 1200);
   } catch (err) {
     keysWarning.textContent = `Couldn't send to the page: ${err.message || err}. Use Copy instead.`;

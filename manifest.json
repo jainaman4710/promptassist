@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "PromptAssist (Track A Prototype)",
+  "name": "PromptAssist by NPC",
   "version": "0.1.0",
   "description": "Audit-driven prompt enhancement prototype. Paste a draft prompt, get a structured, improved version.",
   "permissions": ["storage", "sidePanel", "scripting"],
