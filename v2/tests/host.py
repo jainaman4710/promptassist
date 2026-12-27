@@ -40,8 +40,13 @@ with sync_playwright() as runner:
           connect(runtime)
           globalThis.send = (message, id='local') => {
             let answer
-            listener(message, {id, url:runtime.getURL('review.html')}, data => { answer = data })
-            return answer
+            let finish
+            const pending = new Promise(resolve => { finish = resolve })
+            const wait = listener(message, {id, url:runtime.getURL('review.html')}, data => {
+              answer = data
+              finish(data)
+            })
+            return wait === true ? pending : answer
           }
         })()""")
         assert page.evaluate('typeof window.send') == 'undefined'
@@ -56,7 +61,7 @@ with sync_playwright() as runner:
     result = run('globalThis.item = ' + review)
     assert result['source'] == source and len(result['notices']) == 1
     assert result['proposal'] == source.replace('Pleese','Please')
-    apply = "send({action:'apply',id:item.id,approved:true,text:'untrusted replacement'}).status"
+    apply = "Promise.resolve(send({action:'apply',id:item.id,approved:true,text:'untrusted replacement'})).then(reply => reply.status)"
     assert elsewhere("send({action:'apply',approved:true,id:'" + result['id'] + "'}).status") == 'expired'
     assert run(apply) == 'verified' and run(apply) == 'expired'
     assert field.inner_text() == result['proposal']
@@ -83,6 +88,14 @@ with sync_playwright() as runner:
     field.evaluate("el => el.oninput = () => { el.textContent = 'host correction' }")
     assert run(apply) == 'unverified'
     assert field.inner_text() == 'host correction'
+    field.evaluate("el => { el.oninput = null }")
+    field.fill(source)
+    field.evaluate("el => { el.oninput = () => setTimeout(() => { el.textContent = 'delayed correction' }, 30) }")
+    run('item = ' + review)
+    assert run(apply) == 'unverified'
+    assert field.inner_text() == 'delayed correction'
+    assert run(apply) == 'expired'
+    print('PASS delayed host rollback preserved without retry')
     page.evaluate("document.querySelector('main').dataset.chat = ''")
     assert run(review)['status'] == 'unavailable'
     assert page.evaluate('submits') == 0

@@ -43,4 +43,10 @@ The local reviewer flags the impossible word range and offers a correction to th
 
 ## Separate host test
 
-Run `python tests/host.py` with the same dependencies. Playwright supplies a synthetic HTML page in memory. Chromium runs the test content script in an isolated JavaScript world that shares the page DOM. The simulated extension message channel accepts a review request and a one-use approval for a specific proposal. It never accepts replacement text from a caller. Only the current editor is read. The test checks two tabs, navigation, conversation identity, host rejection, independent Send and zero unexpected network requests. Verification covers synchronous page changes. Delayed host reconciliation and actual Chrome extension messaging still need testing. The host fixture and listener are outside the unpacked extension.
+Run `python tests/host.py` with the same dependencies. Playwright supplies a synthetic HTML page in memory. Chromium runs the test content script in an isolated JavaScript world that shares the page DOM. The simulated extension message channel accepts a review request and a one-use approval for a specific proposal. It never accepts replacement text from a caller. Only the current editor is read. The test checks two tabs, navigation, conversation identity, host rejection, independent Send and zero unexpected network requests. Verification checks immediately and again after 150 ms. Later changes and actual Chrome extension messaging remain unverified. The host fixture and listener are outside the unpacked extension.
+
+## Reviewer validation
+
+reviewer.mjs accepts one small JSON reply containing a request ID and a list of issue codes. Only codes available for that draft can pass. The extension owns the actual wording and the user decides which changes to apply. Preview and Apply use the same validated result. A timed-out, malformed or unavailable review leaves local checks available and reports partial coverage. There is no retry.
+
+The practice responder runs in memory for the four fixed examples only. All other drafts take the local path. No remote model is configured. The tests establish which replies the interface accepts. They cannot show whether a future model will identify the right issue.

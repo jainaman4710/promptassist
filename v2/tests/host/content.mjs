@@ -42,11 +42,15 @@ export function connect(runtime) {
     }
     const status = adapter.write(snapshot, proposal)
     if (status !== 'verified') return respond({status})
-    // A host can synchronously reject a change or replace the editor during input.
+    // Check again after a short rendering delay. Never write a second time.
     snapshot.field.dispatchEvent(new InputEvent('input', {bubbles:true, inputType:'insertReplacementText'}))
     const after = adapter.capture()
     const verified = after?.field === snapshot.field && after.chat === snapshot.chat &&
       after.url === snapshot.url && after.source === proposal
-    respond({status:verified ? 'verified' : 'unverified'})
+    if (!verified) return respond({status:'unverified'})
+    setTimeout(() => {
+      respond({status:adapter.matches(after) ? 'verified' : 'unverified'})
+    }, 150)
+    return true // Keep the response channel open.
   })
 }

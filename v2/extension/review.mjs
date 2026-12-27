@@ -1,5 +1,7 @@
 import {composer} from './editor.mjs'
-import {examples, review, preview} from './examples.mjs'
+import {examples, preview} from './examples.mjs'
+
+import {reviewDraft} from './reviewer.mjs'
 
 const byId = id => document.getElementById(id)
 const picker = byId('example')
@@ -19,6 +21,7 @@ const adapter = composer(editor, () => chat.value && picker.value && [chat.value
 })
 
 function close(message) {
+  active?.controller.abort()
   active = null
   byId('apply').onclick = null
   byId('result').hidden = true
@@ -61,7 +64,7 @@ function current(session) {
 }
 
 function update(session) {
-  const text = preview(session.source, session.selected)
+  const text = preview(session.source, session.selected, session.item)
   byId('preview').textContent = text
   byId('apply').disabled = text === session.source
   byId('note').textContent = ''
@@ -113,7 +116,7 @@ function ask(session, item, parent) {
 
 function apply(session) {
   if (!current(session)) return
-  const text = preview(session.source, session.selected)
+  const text = preview(session.source, session.selected, session.item)
   if (text === session.source || text !== byId('preview').textContent) return
   const result = adapter.write(session, text)
   if (result === 'manual') {
@@ -139,7 +142,7 @@ byId('review').onclick = async () => {
   forgetUndo()
   const snapshot = adapter.capture()
   if (!snapshot) return status('Select an active practice chat first.')
-  const session = {...snapshot, selected: new Set()}
+  const session = {...snapshot, selected: new Set(), controller: new AbortController()}
   active = session
   if (byId('slow').checked) {
     status('Reviewing the example…')
@@ -147,7 +150,9 @@ byId('review').onclick = async () => {
     if (!current(session)) return
     status('')
   }
-  const item = review(session.source)
+  const item = await reviewDraft(session.source, {signal:session.controller.signal})
+  if (!item || !current(session)) return
+  session.item = item
   byId('idle').hidden = true
   byId('result').hidden = false
   byId('heading').textContent = item.partial ? 'Partial review' :

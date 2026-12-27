@@ -2,11 +2,15 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync} from 'node:fs'
 import vm from 'node:vm'
-import {examples, preview} from '../extension/examples.mjs'
+import {examples, preview as render} from '../extension/examples.mjs'
+
+function preview(source, selections) {
+  return render(source, selections, examples.find(item => item.source === source) ?? localReview(source))
+}
 
 test('package allowlist and toolbar wiring with mock Chrome APIs', () => {
   const folder = new URL('../extension/', import.meta.url)
-  assert.deepEqual(readdirSync(folder).sort(), ['editor.mjs','examples.mjs','local.mjs','manifest.json','open.js','review.css','review.html','review.mjs'])
+  assert.deepEqual(readdirSync(folder).sort(), ['editor.mjs','examples.mjs','local.mjs','manifest.json','open.js','review.css','review.html','review.mjs','reviewer.mjs'])
   const read = file => readFileSync(new URL(file, folder), 'utf8')
   const manifest = JSON.parse(read('manifest.json'))
   assert.equal(manifest.manifest_version, 3)
@@ -69,4 +73,68 @@ test('conflicting word limits warn without generating a replacement', () => {
     'Write at least 10 words for A and at most 5 words for B.']) {
     assert.deepEqual(localReview(draft).notices, [])
   }
+})
+
+import {reviewDraft} from '../extension/reviewer.mjs'
+
+test('only validated choices reach preview and apply, even with a subset or reordered reply', async () => {
+  const source = examples[1].source
+  let calls = 0
+  const item = await reviewDraft(source, {respond: ({requestId}) => {
+    calls++
+    return JSON.stringify({requestId, issues:['travel-scope','opening-typo']})
+  }})
+  assert.equal(render(source, new Set(), item), source)
+  assert.equal(render(source, new Set([1]), item), source + '\nState that the pilot estimate excludes travel.')
+  assert.equal(render(source, new Set([0]), item), source.replace('Pleese','Please'))
+  assert.equal(calls, 1)
+})
+
+test('reject malformed, stale, duplicated, oversized and unsolicited reviewer changes', async () => {
+  const source = examples[2].source
+  for (const reply of [
+    () => '{', () => 'x'.repeat(1025), () => '{"requestId":"stale","issues":[]}',
+    requestId => JSON.stringify({requestId, issues:['charts']}),
+    requestId => JSON.stringify({requestId, issues:[], approved:true}),
+    requestId => JSON.stringify({requestId, issues:[], replacement:'Pay $900'}),
+    requestId => JSON.stringify({requestId, issues:[], command:'send'})
+  ]) {
+    const item = await reviewDraft(source, {respond: ({requestId}) => reply(requestId)})
+    assert.match(item.notices[0], /rejected/)
+    assert.equal(render(source, new Set([0]), item), source)
+  }
+  const duplicate = await reviewDraft(examples[1].source, {respond: ({requestId}) =>
+    JSON.stringify({requestId, issues:['travel-scope','travel-scope']})})
+  assert.match(duplicate.notices[0], /rejected/)
+  assert.equal(duplicate.edits.length, 1) // Only the independently detected opening typo.
+})
+
+test('offline, quota and timeout fail once with useful coverage and no retry', async () => {
+  const source = examples[0].source
+  for (const [expected, fail] of [
+    [/unavailable/, () => { throw new Error('private diagnostic') }],
+    [/quota/, () => Promise.reject({status:429})],
+    [/timed out/, () => new Promise(() => {})]
+  ]) {
+    let calls = 0
+    const item = await reviewDraft(source, {timeout:10, respond: () => { calls++; return fail() }})
+    assert.equal(calls, 1)
+    assert.match(item.notices[0], expected)
+    assert.equal(item.partial, true)
+    assert.equal(render(source, new Set([0]), item), source)
+  }
+})
+
+test('cancelling drops a late result and arbitrary drafts stay local', async () => {
+  const controller = new AbortController()
+  let called = 0
+  const respond = ({signal}) => {
+    called++
+    return new Promise(resolve => signal.addEventListener('abort', () => resolve('late')))
+  }
+  const pending = reviewDraft(examples[0].source, {respond, signal:controller.signal})
+  controller.abort()
+  assert.equal(await pending, null)
+  assert.equal((await reviewDraft('Private draft', {respond})).partial, true)
+  assert.equal(called, 1)
 })
