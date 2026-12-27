@@ -44,3 +44,4 @@ footer {margin:22px 0; font-size:13px}
 .settings select {min-width:125px}
 #composer {min-height:225px; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid #bdcdc5; border-radius:18px; padding:18px; font-size:16px}
 .delay {display:flex; gap:8px; align-items:center; font-size:14px; margin-top:10px; font-weight:400}
+.warning {padding:12px; border-radius:10px; background:#fff2d6; color:#693e08}

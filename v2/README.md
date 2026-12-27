@@ -15,7 +15,7 @@ Use invented text only. The toolbar opens a self-contained practice tab. Four ex
 
 ## How it works
 
-Chrome reads manifest.json to learn which files to run. The tiny background worker open.js listens for the toolbar click. review.html and review.css provide the two panels. examples.mjs maps exact source text to fixed choices. This makes it possible to check the interface without paying for a model or sharing drafts. Unknown text gets no edit.
+Chrome reads manifest.json to learn which files to run. The tiny background worker open.js listens for the toolbar click. review.html and review.css provide the two panels. examples.mjs maps exact source text to fixed choices. This makes it possible to check the interface without paying for a model or sharing drafts. Other text goes through the limited offline checks in local.mjs.
 
 review.mjs takes a snapshot when you request review. It checks the current editor, example, revision and exact text again before writing. Any input invalidates the old session without analysing keystrokes. Preview and Apply use the same function to build text from approved choices. Read-only fields offer manual copy. A real site needs a separate content script to perform these checks inside the target page.
 
@@ -32,3 +32,15 @@ Select **Chat composer** under Editor. This uses an editable area like a chat bo
 3. Switch between Plain text and Chat composer. The words carry over but approvals expire.
 
 The editor adapter in editor.mjs checks the original document's editor, chat, address, revision and source immediately before writing. It handles a textarea or an editable area containing plain text. For nested formatting it offers manual copy to avoid losing structure. The simulation runs in one extension page. There is no content script on an outside website. A real chat editor still requires separate integration and verification.
+
+## Try a new draft
+
+Replace the draft with this invented request and click Review & enhance.
+
+> Plesae summarise the proposal. Write at least 300 and at most 100 words.
+
+The local reviewer flags the impossible word range and offers a correction to the first word. The checkbox starts empty. Applying the correction preserves both numbers for you to resolve. Undo restores the original. A partial review only checks a few English opening typos and paired minimum and maximum word counts in a single instruction. It can miss issues and cannot determine intent. No provider is connected.
+
+## Separate host test
+
+Run `python tests/host.py` with the same dependencies. Playwright supplies a synthetic HTML page in memory. Chromium runs the test content script in an isolated JavaScript world that shares the page DOM. The simulated extension message channel accepts a review request and a one-use approval for a specific proposal. It never accepts replacement text from a caller. Only the current editor is read. The test checks two tabs, navigation, conversation identity, host rejection, independent Send and zero unexpected network requests. Verification covers synchronous page changes. Delayed host reconciliation and actual Chrome extension messaging still need testing. The host fixture and listener are outside the unpacked extension.

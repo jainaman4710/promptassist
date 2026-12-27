@@ -156,6 +156,20 @@ with TemporaryDirectory() as profile, sync_playwright() as runner:
     assert preview.text_content() == budget + '\nState that the pilot estimate excludes travel.'
     assert rich.inner_text() == budget
     print('PASS delayed result after edit or identical chat switch, newer selections preserved')
+    fresh = 'Plesae summarise the proposal. Write at least 300 and at most 100 words.'
+    rich.fill(fresh)
+    click('#review')
+    expect(find('#heading')).to_have_text('Partial review')
+    expect(find('.warning')).to_contain_text('300 words')
+    expect(boxes).to_have_count(1)
+    expect(find('#apply')).to_be_disabled()
+    boxes.check()
+    assert preview.text_content() == fresh.replace('Plesae','Please')
+    click('#apply')
+    assert rich.inner_text() == fresh.replace('Plesae','Please')
+    click('#undo')
+    assert rich.inner_text() == fresh
+    print('PASS new draft, warning, selective correction and undo')
     for width in (360,1280):
         page.set_viewport_size({'width':width,'height':850})
         click('#review')
@@ -163,9 +177,7 @@ with TemporaryDirectory() as profile, sync_playwright() as runner:
     assert not traffic and not errors, (traffic,errors)
     print('PASS layout widths, no page errors or external requests')
     if "--screenshot" in __import__("sys").argv:
-        find("#example").select_option(index=0)
         click("#review")
-        find("#answer").select_option("1")
         boxes.check()
         page.screenshot(path="review.png", full_page=True)
     context.close()

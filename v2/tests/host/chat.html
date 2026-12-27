@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Invented chat</title>
+<main data-chat="a">
+  <article>Earlier message. Do not review this.</article>
+  <form>
+    <div data-editor contenteditable="plaintext-only" style="white-space:pre-wrap">Pleese summarise the project. Write at least 300 and at most 100 words.</div>
+    <button type="submit">Send</button>
+  </form>
+</main>
+<script>
+  window.submits = 0
+  window.edits = 0
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault()
+    window.submits++
+  }
+  document.addEventListener('input', () => window.edits++)
+</script>

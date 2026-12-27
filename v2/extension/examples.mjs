@@ -1,4 +1,6 @@
-// Exact fixtures keep arbitrary text outside the scripted reviewer.
+import {localReview} from './local.mjs'
+
+// Scripted suggestions apply only to the unmodified practice examples.
 export const examples = [
   {
     title: 'Regional sales',
@@ -24,13 +26,12 @@ export const examples = [
 ]
 
 export function review(source) {
-  return examples.find(item => item.source === source)
+  return examples.find(item => item.source === source) ?? localReview(source)
 }
 
 // Accept only choices defined for this exact source. No arbitrary replacement text.
 export function preview(source, selections) {
   const item = review(source)
-  if (!item) return source
   if (item.answers) {
     const chosen = item.answers.filter((_, index) => selections.has(index))
     return chosen.length === 1 ? source + '\n' + chosen[0][1] : source

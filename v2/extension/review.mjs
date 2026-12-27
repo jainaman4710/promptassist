@@ -150,11 +150,21 @@ byId('review').onclick = async () => {
   const item = review(session.source)
   byId('idle').hidden = true
   byId('result').hidden = false
-  byId('heading').textContent = !item ? 'Partial review' :
+  byId('heading').textContent = item.partial ? 'Partial review' :
     item.question ? 'One question' : item.edits ? 'Choose changes' : 'No changes needed'
-  byId('coverage').textContent = item ? 'Example check complete. No AI review.' :
-    'This draft has no scripted match. Meaning and wording remain unchecked.'
+  byId('coverage').textContent = item.partial
+    ? 'Local checks cover a few opening typos and conflicting word limits. Meaning remains unchecked.'
+    : 'Example check complete. No AI review.'
   const options = byId('options')
+  for (const notice of item.notices ?? []) {
+    const warning = document.createElement('p')
+    warning.className = 'warning'
+    warning.textContent = notice
+    options.append(warning)
+  }
+  if (item.partial && !item.edits.length && !item.notices.length) {
+    options.textContent = 'No matching issue found by these limited checks.'
+  }
   if (item?.question) ask(session, item, options)
   item?.edits?.forEach((edit, index) => offer(session, options, index, edit))
   byId('original').textContent = session.source
