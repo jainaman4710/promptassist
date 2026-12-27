@@ -6,7 +6,7 @@ import {examples, preview} from '../extension/examples.mjs'
 
 test('package allowlist and toolbar wiring with mock Chrome APIs', () => {
   const folder = new URL('../extension/', import.meta.url)
-  assert.deepEqual(readdirSync(folder).sort(), ['examples.mjs','manifest.json','open.js','review.css','review.html','review.mjs'])
+  assert.deepEqual(readdirSync(folder).sort(), ['editor.mjs','examples.mjs','manifest.json','open.js','review.css','review.html','review.mjs'])
   const read = file => readFileSync(new URL(file, folder), 'utf8')
   const manifest = JSON.parse(read('manifest.json'))
   assert.equal(manifest.manifest_version, 3)

@@ -17,10 +17,16 @@
 <p>Try a synthetic example. Nothing is saved or sent.</p></div>
 <label>Example<select id="example"></select></label></div>
 <div class="grid">
-<section><h2><label for="draft">Your draft</label></h2>
-<textarea id="draft" spellcheck="false" autocomplete="off"></textarea>
+<section><h2 id="draft-label">Your draft</h2>
+<div class="row settings">
+<label>Editor<select id="mode"><option>Plain text</option><option>Chat composer</option></select></label>
+<label>Practice chat<select id="chat"><option>Chat A</option><option>Chat B</option></select></label>
+</div>
+<textarea id="draft" aria-labelledby="draft-label" spellcheck="false" autocomplete="off"></textarea>
+<div id="composer" hidden contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-labelledby="draft-label"></div>
+<label class="delay"><input type="checkbox" id="slow"> Simulate a slow review (2 seconds)</label>
 <div class="row"><button id="review" class="primary">Review &amp; enhance</button>
-<button id="reset">Reset example</button></div>
+<button id="reset">Reset example</button><button id="undo" hidden>Undo changes</button></div>
 <p id="status" role="status"></p>
 </section>
 <section id="panel" aria-labelledby="heading">

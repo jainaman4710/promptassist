@@ -26,7 +26,7 @@ with TemporaryDirectory() as profile, sync_playwright() as runner:
     click = page.click
     draft = find('#draft')
     preview = find('#preview')
-    boxes = find('input')
+    boxes = find('#options input')
     source = draft.input_value()
     click('#review')
     expect(preview).to_have_text(source)
@@ -109,6 +109,53 @@ with TemporaryDirectory() as profile, sync_playwright() as runner:
     expect(draft).to_have_value(budget, timeout=500)
     expect(other.locator('#draft')).to_have_value(budget)
     print('PASS simulated visibility event, edited, replaced, switched chat and identical second tab')
+    # More editor checks
+    find('#mode').select_option(index=1)
+    chat = find('#chat')
+    rich = find('#composer')
+    prepare()
+    click('#apply')
+    assert rich.inner_text() == budget.replace('Pleese', 'Please')
+    click('#undo')
+    assert rich.inner_text() == budget
+    prepare()
+    click('#apply')
+    rich.fill('my new draft')
+    expect(find('#undo')).to_be_hidden()
+    prepare()
+    rich.evaluate("""el => {
+        const bold = document.createElement('strong')
+        bold.textContent = el.textContent
+        el.replaceChildren(bold)
+    }""")
+    click('#apply')
+    expect(find('#note')).to_contain_text('copy')
+    expect(find('#composer strong')).to_have_count(1)
+    prepare()
+    page.evaluate("history.pushState({}, '', '/another-chat')")
+    click('#apply')
+    expect(find('#result')).to_be_hidden()
+    assert rich.inner_text() == budget
+    print('PASS composer insertion, undo, manual edits, rich markup and route change')
+
+    find('#slow').check()
+    click('#review')
+    rich.fill('edited during review')
+    page.wait_for_timeout(2100)
+    expect(find('#result')).to_be_hidden()
+    assert rich.inner_text() == 'edited during review'
+    click('#reset')
+    click('#review')
+    chat.select_option(index=1)
+    assert rich.inner_text() == budget
+    find('#slow').uncheck()
+    click('#review')
+    boxes.last.check()
+    page.wait_for_timeout(2100)
+    expect(boxes.last).to_be_checked()
+    assert preview.text_content() == budget + '\nState that the pilot estimate excludes travel.'
+    assert rich.inner_text() == budget
+    print('PASS delayed result after edit or identical chat switch, newer selections preserved')
     for width in (360,1280):
         page.set_viewport_size({'width':width,'height':850})
         click('#review')

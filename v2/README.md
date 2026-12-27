@@ -22,3 +22,13 @@ review.mjs takes a snapshot when you request review. It checks the current edito
 ## Developer checks
 
 From v2 run `node --test tests/core.test.mjs` and `python tests/browser.py` with Node 24, Python 3.12, Playwright and Chromium on PATH. Add --screenshot for review.png. The first suite mocks the toolbar API and checks allowed files and patch combinations. The second serves the page in memory and blocks unexpected requests. It simulates the visibility event because headless tabs can remain visible together. Complete steps 2–7 in a browser that permits unpacked extensions to verify real toolbar and tab behaviour.
+
+## Try the chat composer
+
+Select **Chat composer** under Editor. This uses an editable area like a chat box. Both practice chats start with the same example so you can check that matching words alone never grant permission. Switching practice chats resets the draft to the selected example. Use invented text only.
+
+1. Choose Budget correction. Turn on **Simulate a slow review** and press Review & enhance. Within two seconds, type in the draft or switch practice chats. The old review should expire.
+2. Turn the delay off. Review again, select just the spelling correction and apply. **Undo changes** restores the original. A manual edit, navigation or new review clears that one-step undo.
+3. Switch between Plain text and Chat composer. The words carry over but approvals expire.
+
+The editor adapter in editor.mjs checks the original document's editor, chat, address, revision and source immediately before writing. It handles a textarea or an editable area containing plain text. For nested formatting it offers manual copy to avoid losing structure. The simulation runs in one extension page. There is no content script on an outside website. A real chat editor still requires separate integration and verification.

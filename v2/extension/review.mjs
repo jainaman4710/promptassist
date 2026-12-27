@@ -1,14 +1,26 @@
+import {composer} from './editor.mjs'
 import {examples, review, preview} from './examples.mjs'
 
 const byId = id => document.getElementById(id)
 const picker = byId('example')
-const editor = () => byId('draft')
+const mode = byId('mode')
+const chat = byId('chat')
+const editor = () => byId(mode.selectedIndex ? 'composer' : 'draft')
+let undo = null
+function forgetUndo() {
+  undo = null
+  byId('undo').hidden = true
+}
 const status = message => { byId('status').textContent = message }
 let active = null
-let revision = 0
+const adapter = composer(editor, () => chat.value && picker.value && [chat.value, picker.value].join('/'), () => {
+  forgetUndo()
+  if (active) close('Review expired. Check the current draft again.')
+})
 
 function close(message) {
   active = null
+  byId('apply').onclick = null
   byId('result').hidden = true
   byId('idle').hidden = false
   byId('options').replaceChildren()
@@ -17,37 +29,35 @@ function close(message) {
   status(message)
 }
 
-function invalidate() {
-  revision++
-  if (active) close('Review expired. Check the current draft again.')
-}
-
 function loadExample() {
-  invalidate()
-  editor().value = examples[picker.selectedIndex].source
+  adapter.invalidate()
+  const source = examples[picker.selectedIndex].source
+  byId('draft').value = source
+  byId('composer').textContent = source
   status('')
 }
 
 examples.forEach(item => picker.add(new Option(item.title)))
 picker.onchange = loadExample
+chat.onchange = loadExample
+mode.onchange = () => {
+  adapter.invalidate()
+  const plain = byId('draft')
+  const rich = byId('composer')
+  if (mode.selectedIndex) rich.textContent = plain.value
+  else plain.value = rich.innerText
+  plain.hidden = !!mode.selectedIndex
+  rich.hidden = !mode.selectedIndex
+  status('')
+}
 byId('reset').onclick = loadExample
-document.addEventListener('input', event => {
-  if (event.target === editor()) invalidate()
-})
-document.addEventListener('visibilitychange', invalidate)
-window.addEventListener('pagehide', invalidate)
-globalThis.chrome?.tabs?.onActivated?.addListener(invalidate)
 loadExample()
 
 function current(session) {
   if (active !== session) return false
-  if (document.hidden || session.revision !== revision ||
-      session.chat !== picker.value || session.editor !== editor() ||
-      editor().value !== session.source) {
-    invalidate()
-    return false
-  }
-  return true
+  if (adapter.matches(session)) return true
+  adapter.invalidate()
+  return false
 }
 
 function update(session) {
@@ -105,22 +115,38 @@ function apply(session) {
   if (!current(session)) return
   const text = preview(session.source, session.selected)
   if (text === session.source || text !== byId('preview').textContent) return
-  const field = session.editor
-  if (field.readOnly || field.disabled) {
+  const result = adapter.write(session, text)
+  if (result === 'manual') {
     byId('note').textContent = 'Cannot insert safely. Select and copy the exact preview manually.'
     return
   }
-  field.value = text
-  const verified = field === editor() && field.value === text
-  close(verified ? 'Changes applied. Nothing was sent.' : 'Could not verify the edit. Check the draft before continuing.')
-  field.focus()
+  if (result !== 'verified') return close('Could not verify the edit. Check the draft before continuing.')
+  undo = {after: adapter.capture(), before: session.source}
+  byId('undo').hidden = false
+  close('Changes applied. Nothing was sent.')
+  editor().focus()
 }
 
-byId('review').onclick = () => {
+byId('undo').onclick = () => {
+  if (!undo) return
+  const result = adapter.write(undo.after, undo.before)
+  forgetUndo()
+  close(result === 'verified' ? 'Original restored.' : 'Undo unavailable. Check your current draft.')
+}
+
+byId('review').onclick = async () => {
   close('')
-  const session = {editor: editor(), source: editor().value, chat: picker.value,
-    revision, selected: new Set()}
+  forgetUndo()
+  const snapshot = adapter.capture()
+  if (!snapshot) return status('Select an active practice chat first.')
+  const session = {...snapshot, selected: new Set()}
   active = session
+  if (byId('slow').checked) {
+    status('Reviewing the example…')
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    if (!current(session)) return
+    status('')
+  }
   const item = review(session.source)
   byId('idle').hidden = true
   byId('result').hidden = false
