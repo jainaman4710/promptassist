@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "PromptAssist · Local preview",
+  "version": "2.0.0.1",
+  "description": "Try draft review with synthetic examples in an isolated tab.",
+  "action": { "default_title": "Open PromptAssist" },
+  "background": { "service_worker": "open.js" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

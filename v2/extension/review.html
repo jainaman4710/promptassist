@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptAssist · Draft review</title>
+<link rel="stylesheet" href="review.css">
+<script type="module" src="review.mjs"></script>
+</head>
+<body>
+<header><div class="bar">
+<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#215949"/><path d="M10 12h11M10 18h7M10 24h5m5-2 3 3 5-8" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+<strong>PromptAssist</strong><span class="badge">Local preview</span>
+</div></header>
+<main>
+<div class="intro"><div><h1>Draft review</h1>
+<p>Try a synthetic example. Nothing is saved or sent.</p></div>
+<label>Example<select id="example"></select></label></div>
+<div class="grid">
+<section><h2><label for="draft">Your draft</label></h2>
+<textarea id="draft" spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><button id="review" class="primary">Review &amp; enhance</button>
+<button id="reset">Reset example</button></div>
+<p id="status" role="status"></p>
+</section>
+<section id="panel" aria-labelledby="heading">
+<h2 id="heading" tabindex="-1">Review</h2>
+<div id="idle">
+<svg viewBox="0 0 156 108" aria-hidden="true"><circle cx="78" cy="54" r="51" fill="#e1efe8"/><g stroke="#34715e" stroke-width="2" stroke-linejoin="round"><rect x="46" y="21" width="61" height="71" rx="7" fill="#b9d5c8" transform="rotate(-10 76 56)"/><rect x="53" y="17" width="60" height="73" rx="7" fill="white"/><path d="M65 34h35M65 45h27M65 56h31M65 67h13"/><circle cx="106" cy="73" r="17" fill="#205749"/><path d="m98 73 6 6 11-13" fill="none" stroke="white" stroke-width="3"/></g></svg>
+<h3>Check before you apply</h3><p>Compare the exact wording and choose each change. Your draft stays editable.</p></div>
+<div id="result" hidden>
+<p id="coverage"></p>
+<div id="options"></div>
+<h3>Original</h3><pre id="original"></pre>
+<h3>Exact preview</h3><pre id="preview" aria-live="polite"></pre>
+<div class="row"><button class="primary" id="apply">Apply selected changes</button><button id="keep">Keep original</button><button id="cancel">Cancel</button></div>
+<p id="note" role="status"></p>
+</div>
+</section>
+</div>
+<footer>Scripted examples only · No AI provider connected · Use invented text only</footer>
+</main>
+</body></html>
