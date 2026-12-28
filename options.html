@@ -1,57 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>PromptAssist — Settings</title>
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    body { max-width: 480px; margin: 0 auto; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div>
-      <h1>PromptAssist <span class="dim">· settings</span></h1>
-      <p class="subtitle">Your Gemini key is stored only in this browser's local storage. It is never sent anywhere except directly to Gemini when you run the tool.</p>
-    </div>
-
-    <div class="field">
-      <label for="gemini-key">Gemini API key</label>
-      <input type="password" id="gemini-key" placeholder="AIza…" autocomplete="off" />
-    </div>
-
-    <div class="row">
-      <button id="save-btn" class="primary">Save</button>
-      <button id="toggle-visibility-btn" class="secondary">Show key</button>
-    </div>
-
-    <div id="save-status" class="status success">Saved.</div>
-
-    <div class="field" style="margin-top: 8px;">
-      <label>Custom sites</label>
-      <p class="subtitle" style="margin: 0 0 10px 0;">
-        Add another AI tool site beyond the three built in. PromptAssist can't verify a
-        selector for a site it's never seen — it uses a best-effort generic guess (largest
-        visible text field near the bottom of the page) unless you provide a specific CSS
-        selector below.
-      </p>
-      <div class="row">
-        <input type="text" id="new-site-input" placeholder="e.g. poe.com" />
-        <button id="add-site-btn" class="secondary">Add site</button>
-      </div>
-      <div id="custom-sites-list" class="custom-sites-list" style="margin-top: 10px;"></div>
-    </div>
-
-    <div class="disclaimer">
-      Draft prompt text is sent to Gemini only when you click Enhance (in the side panel
-      or on the page). On supported AI-tool pages, PromptAssist also reads the input
-      field's text when you type into it (only to show its icon and offer to help —
-      nothing is sent anywhere at that point) and writes the enhanced prompt into that
-      field if you click "Apply to page." Nothing else is collected, logged, or
-      transmitted by this extension.
-    </div>
-  </div>
-
-  <script src="options.js"></script>
-</body>
-</html>
+<meta charset="utf-8">
+<title>PromptAssist — Settings</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="options.mjs"></script>
+<body class="settings">
+<main class="wrap">
+<h1>PromptAssist <span class="dim">· settings</span></h1>
+<div class="field">
+<label for="groq-key">Groq API key</label>
+<input type="password" id="groq-key" autocomplete="off" spellcheck="false">
+<label><input type="checkbox" id="fallback"> Allow Cloudflare Workers AI fallback</label>
+<div id="backup" hidden>
+<label for="account">Cloudflare account ID</label>
+<input type="text" id="account" autocomplete="off" spellcheck="false">
+<label for="token">Workers AI token</label>
+<input type="password" id="token" autocomplete="off" spellcheck="false">
+</div></div>
+<p>PromptAssist keeps no draft history and sends no reports to the developer. Never submit secrets, sensitive text or material you lack permission to share. Providers may retain requests under their own policies and charge your account.</p>
+<p>✧ stays local. Saving enables ✦ on enabled sites. Each click sends your locally checked draft to Groq. If enabled, Workers AI can receive the same draft after a model, quota or server error.</p>
+<p class="subtitle">Keys, account ID and model settings are stored unencrypted in this Chrome profile until removed. Save lists models without sending a draft. Automatic tries Groq Qwen 3.8 27B, Groq GPT-OSS 20B, then optionally Workers AI GPT-OSS 20B. A rewrite sends the checked draft and proposed text for a second check at the same provider. Up to four requests per click, within 20 seconds. Listing does not confirm quota. Use scoped credentials, invented drafts and free accounts only. Each request can consume quota.</p>
+<label><input type="checkbox" id="consent"> I agree to local credential storage and cloud review when I click ✦ or Retry cloud AI on any enabled site.</label>
+<div class="row">
+<button id="save-btn" class="primary">Save and enable cloud review</button>
+<button id="toggle-visibility-btn" class="secondary">Show key</button>
+<button id="forget" class="secondary" hidden>Remove credentials</button>
+</div>
+<div id="save-status" role="status">Checking settings…</div>
+<p class="subtitle">Remove credentials to return to on-device review. Chrome may keep host permissions even after removal or a failed save. Review site access in Chrome’s extension settings. Apply and Send remain separate.</p>
+</main></body></html>

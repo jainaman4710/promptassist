@@ -1,0 +1,6 @@
+body.wrap {width:310px;min-height:0;overflow-wrap:anywhere}
+img {vertical-align:middle;margin-right:6px}
+.settings {max-width:480px;margin:auto}
+.settings .row {display:flex;flex-wrap:wrap;gap:8px}
+#save-status {background:var(--accent-soft);padding:12px;border-radius:10px;font-weight:600}
+#save-status.error {background:var(--danger-soft);color:#761e19}
