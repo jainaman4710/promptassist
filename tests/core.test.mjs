@@ -22,7 +22,7 @@ test('optional hosts only and site access rechecked by sender hostname', async (
   assert.ok(!manifest.host_permissions && !manifest.content_scripts)
   assert.match(manifest.content_security_policy.extension_pages, /connect-src https:\/\/api\.groq\.com https:\/\/api\.cloudflare\.com;/)
   assert.equal(manifest.action.default_popup, 'popup.html')
-  assert.deepEqual(readdirSync(folder).sort(), 'choices.mjs device.mjs editor.mjs engine.mjs floating.mjs icons launch.js local.mjs manifest.json open.js options.html options.mjs popup.css popup.html popup.mjs providers.mjs review.mjs sites.mjs v1.css'.split(' '))
+  assert.deepEqual(readdirSync(folder).sort(), 'base.css choices.mjs device.mjs editor.mjs engine.mjs floating.mjs icons launch.js local.mjs manifest.json open.js options.html options.mjs popup.css popup.html popup.mjs providers.mjs review.mjs sites.mjs'.split(' '))
   assert.deepEqual(readdirSync(new URL('icons/',folder)).sort(),['icon128.png','icon16.png','icon48.png'])
   for (const file of readdirSync(folder).filter(name=>name!=='icons')) {
     assert.doesNotMatch(read(file),/lab-review|review lab|lab\.html|gpt-oss-120b|jainaman4710|sendBeacon|chrome\.history|chrome\.downloads/i)

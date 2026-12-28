@@ -1,6 +1,6 @@
 # Privacy and permissions
 
-Applies to the source in this branch, PromptAssist 2.0.0.23. Older versions can behave differently.
+This notice covers the extension in this branch. Older installations may behave differently.
 
 ## Who receives what?
 
@@ -25,7 +25,7 @@ Provider retention, billing and processing depend on your account and terms. Rev
 ## Turn access off
 
 1. Choose **Disable on this site** from the toolbar. Refresh existing tabs to unload the interface.
-2. Choose **Remove credentials** in Options to delete the saved V2 provider settings. Changing a checkbox alone does not update a saved configuration. Removing local credentials does not revoke tokens at the provider.
+2. Choose **Remove credentials** in Options to delete the saved provider settings. Changing a checkbox alone does not update a saved configuration. Removing local credentials does not revoke tokens at the provider.
 3. Check **Chrome → Extensions → PromptAssist → Details → Site access** for remaining grants, including after a failed setup. Remove unwanted access or uninstall the extension. Clear older installations separately. Revoke any unneeded credentials in their provider dashboards.
 
 For problem reports use invented examples. Keep real prompts, screenshots containing personal data, keys and network logs out of public issues.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PromptAssist",
-  "version": "2.0.0.23",
+  "version": "2.1",
   "description": "Review a draft on enabled sites. Local checks or opt-in Groq and Workers AI review.",
   "action": {
     "default_title": "Open PromptAssist",

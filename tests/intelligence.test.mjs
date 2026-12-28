@@ -229,7 +229,7 @@ test('numeric context can anchor an edit but amounts, qualifiers and punctuation
   assert.equal(apply(source.replace('provide','remove')),source)
 })
 
-test('9.5 task lead is reversible and preserves conditions, citations, code and names',()=>{
+test('task lead is reversible and preserves conditions, citations, code and names',()=>{
   const task = 'compare Orion and Vega only if costs stay below $50 [3]. Keep `limit=50`.'
   const source = 'What I need you to do is '+task
   const result = editPlan(source)
@@ -242,19 +242,19 @@ test('9.5 task lead is reversible and preserves conditions, citations, code and 
     assert.deepEqual(safeguards(text),[])
   }
 })
-test('9.5 labelled sections preserve order and single paragraph requests',()=>{
+test('labelled sections preserve order and single paragraph requests',()=>{
   const text = 'Background: Our two offices share an inventory system and have different opening hours. Task: Compare their order logs for March. Constraints: Keep all dates and costs intact.'
   assert.equal(editPlan(text).base,text.replace(' Task:', '\n\nTask:').replace(' Constraints:', '\n\nConstraints:'))
   assert.equal(editPlan(text+' Use one paragraph.').base,text+' Use one paragraph.')
 })
-test('9.5 recover unique wording across horizontal spacing only',()=>{
+test('recover unique wording across horizontal spacing only',()=>{
   const text = 'Work in  the absence of a label.'
   const raw = JSON.stringify({finding:'clear',evidence:'',reason:'',question:'',choices:[],
     changes:[{kind:'wording',before:'in the absence of',after:'without'}]})
   assert.equal(editPlan(text,validate(raw,text).changes).wording,'Work without a label.')
   for (const s of [text+' '+text,'“'+text+'”',text.replace('  ','\n')]) assert.throws(()=>validate(raw,s))
 })
-test('9.5 tentative dates stay conditional and additions require opt-in',()=>{
+test('tentative dates stay conditional and additions require opt-in',()=>{
   const text = 'Draft an announcement. The opening date is subject to approval. The announcement omits this condition.'
   const result = plan(text,{})
   assert.equal(compose(result,new Set()),text)

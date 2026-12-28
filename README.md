@@ -2,7 +2,9 @@
 
 Review a draft where you write it. PromptAssist checks English wording, flags conflicting instructions and previews changes before you apply them. You decide when to send.
 
-**V2 preview · Chrome 2.0.0.23** · [Privacy and permissions](PRIVACY.md) · [Previous version (V1)](https://github.com/jainaman4710/promptassist/tree/old)
+PromptAssist is under active development.
+
+[Privacy and permissions](PRIVACY.md) · [Previous version](https://github.com/jainaman4710/promptassist/tree/old)
 
 ## Try it locally
 
